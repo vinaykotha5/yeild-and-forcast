@@ -182,3 +182,78 @@ class YieldPrediction(db.Model):
             'recommendations': self.recommendations,
             'prediction_date': self.prediction_date.isoformat()
         }
+
+class Produce(db.Model):
+    """Marketplace produce listing"""
+    __tablename__ = 'produce'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    farmer_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    farm_id = db.Column(db.Integer, db.ForeignKey('farms.id'), nullable=False)
+    crop_name = db.Column(db.String(100), nullable=False)
+    category = db.Column(db.String(50))  # Cereals, Pulses, Vegetables, Fruits
+    quantity_kg = db.Column(db.Float, nullable=False)
+    price_per_kg = db.Column(db.Float, nullable=False)
+    quality_grade = db.Column(db.String(20))  # A, B, C
+    is_organic = db.Column(db.Boolean, default=False)
+    is_certified = db.Column(db.Boolean, default=False)
+    harvest_date = db.Column(db.Date)
+    available = db.Column(db.Boolean, default=True)
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    farmer = db.relationship('User', backref='produce_listings')
+    farm = db.relationship('Farm', backref='produce_listings')
+    
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'farmer_id': self.farmer_id,
+            'farmer_name': self.farmer.full_name if self.farmer else 'Unknown',
+            'farm_id': self.farm_id,
+            'farm_name': self.farm.name if self.farm else 'Unknown',
+            'farm_location': self.farm.location if self.farm else 'Unknown',
+            'crop_name': self.crop_name,
+            'category': self.category,
+            'quantity_kg': self.quantity_kg,
+            'price_per_kg': self.price_per_kg,
+            'quality_grade': self.quality_grade,
+            'is_organic': self.is_organic,
+            'is_certified': self.is_certified,
+            'harvest_date': self.harvest_date.isoformat() if self.harvest_date else None,
+            'available': self.available,
+            'created_at': self.created_at.isoformat()
+        }
+
+class Order(db.Model):
+    """Buyer orders"""
+    __tablename__ = 'orders'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    buyer_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    produce_id = db.Column(db.Integer, db.ForeignKey('produce.id'), nullable=False)
+    quantity_kg = db.Column(db.Float, nullable=False)
+    total_price = db.Column(db.Float, nullable=False)
+    delivery_location = db.Column(db.String(200))
+    delivery_date = db.Column(db.Date)
+    special_requirements = db.Column(db.Text)
+    status = db.Column(db.String(20), default='pending')  # pending, confirmed, shipped, delivered, cancelled
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    buyer = db.relationship('User', backref='orders')
+    produce = db.relationship('Produce', backref='orders')
+    
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'buyer_id': self.buyer_id,
+            'produce': self.produce.to_dict() if self.produce else None,
+            'quantity_kg': self.quantity_kg,
+            'total_price': self.total_price,
+            'delivery_location': self.delivery_location,
+            'delivery_date': self.delivery_date.isoformat() if self.delivery_date else None,
+            'special_requirements': self.special_requirements,
+            'status': self.status,
+            'created_at': self.created_at.isoformat(),
+            'updated_at': self.updated_at.isoformat()
+        }

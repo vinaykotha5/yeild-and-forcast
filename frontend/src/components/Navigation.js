@@ -16,14 +16,31 @@ function Navigation({ user, onLogout }) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const navItems = [
-    { path: '/dashboard', label: 'Dashboard', icon: MdDashboard },
-    { path: '/yield-predictor', label: 'Yield Predictor', icon: MdShowChart },
-    { path: '/weather', label: 'Weather', icon: MdWbSunny },
-    { path: '/crop-recommendations', label: 'Recommendations', icon: MdLightbulb },
-    { path: '/disease-detection', label: 'Disease Detection', icon: MdBugReport },
-    { path: '/farms', label: 'Farms', icon: MdLandscape },
-  ];
+  // Define navigation items based on user type
+  let navItems = [];
+  
+  if (user?.user_type === 'admin') {
+    // Admin only sees Admin Dashboard
+    navItems = [
+      { path: '/admin', label: 'Admin Dashboard', icon: MdDashboard },
+    ];
+  } else if (user?.user_type === 'buyer') {
+    // Buyer sees marketplace features
+    navItems = [
+      { path: '/marketplace', label: 'Marketplace', icon: MdDashboard },
+      { path: '/my-orders', label: 'My Orders', icon: MdShowChart },
+    ];
+  } else {
+    // Regular users see all farming features
+    navItems = [
+      { path: '/dashboard', label: 'Dashboard', icon: MdDashboard },
+      { path: '/yield-predictor', label: 'Yield Predictor', icon: MdShowChart },
+      { path: '/weather', label: 'Weather', icon: MdWbSunny },
+      { path: '/crop-recommendations', label: 'Recommendations', icon: MdLightbulb },
+      { path: '/disease-detection', label: 'Disease Detection', icon: MdBugReport },
+      { path: '/farms', label: 'Farms', icon: MdLandscape },
+    ];
+  }
 
   return (
     <nav className="navigation">

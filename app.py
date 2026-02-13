@@ -9,9 +9,28 @@ from flask_jwt_extended import JWTManager
 from flask_migrate import Migrate
 import os
 from dotenv import load_dotenv
+import logging
+from logging.handlers import RotatingFileHandler
 
 # Load environment variables
 load_dotenv()
+
+# Configure logging
+def setup_logging(app):
+    """Setup logging configuration"""
+    if not app.debug:
+        if not os.path.exists('logs'):
+            os.mkdir('logs')
+        
+        file_handler = RotatingFileHandler('logs/agriculture_app.log', maxBytes=10240000, backupCount=10)
+        file_handler.setFormatter(logging.Formatter(
+            '%(asctime)s %(levelname)s: %(message)s [in %(pathname)s:%(lineno)d]'
+        ))
+        file_handler.setLevel(logging.INFO)
+        app.logger.addHandler(file_handler)
+        
+        app.logger.setLevel(logging.INFO)
+        app.logger.info('Agriculture application startup')
 
 # Initialize Flask app
 app = Flask(__name__)
@@ -46,8 +65,11 @@ from models.database import db
 db.init_app(app)
 migrate = Migrate(app, db)
 
+# Setup logging
+setup_logging(app)
+
 # Import models for migrations
-from models.database import User, Farm, CropData, DiseaseDetection, YieldPrediction
+from models.database import User, Farm, CropData, DiseaseDetection, YieldPrediction, Produce, Order
 
 # Register blueprints
 from api.auth import auth_bp
@@ -56,6 +78,8 @@ from api.yield_prediction import yield_bp
 from api.recommendations import recommendations_bp
 from api.dashboard import dashboard_bp
 from api.weather import weather_bp
+from api.admin import admin_bp
+from api.buyer import buyer_bp
 
 app.register_blueprint(auth_bp, url_prefix='/api/auth')
 app.register_blueprint(disease_bp, url_prefix='/api/disease')
@@ -63,6 +87,8 @@ app.register_blueprint(yield_bp, url_prefix='/api/yield')
 app.register_blueprint(recommendations_bp, url_prefix='/api/recommendations')
 app.register_blueprint(dashboard_bp, url_prefix='/api/dashboard')
 app.register_blueprint(weather_bp, url_prefix='/api/weather')
+app.register_blueprint(admin_bp, url_prefix='/api/admin')
+app.register_blueprint(buyer_bp, url_prefix='/api/buyer')
 
 @app.route('/')
 def index():
@@ -90,6 +116,16 @@ def health_check():
         'ml_models': 'ready'
     })
 
+@app.route('/api/demo-credentials')
+def demo_credentials():
+    """Get demo account credentials for testing"""
+    return jsonify({
+        'message': 'Demo account credentials',
+        'username': 'demo',
+        'password': 'demo123',
+        'email': 'demo@example.com'
+    }), 200
+
 # Error handlers
 @app.errorhandler(404)
 def not_found(error):
@@ -104,8 +140,24 @@ with app.app_context():
     db.create_all()
     os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
     os.makedirs('models/saved', exist_ok=True)
+    
+    # Create demo account if it doesn't exist
+    if not User.query.filter_by(username='demo').first():
+        demo_user = User(
+            username='demo',
+            email='demo@example.com',
+            full_name='Demo User',
+            phone='+1234567891',
+            user_type='farmer',
+            location='Texas, USA'
+        )
+        demo_user.set_password('demo123')
+        db.session.add(demo_user)
+        db.session.commit()
+        app.logger.info('✅ Demo account created: username=demo, password=demo123')
 
 if __name__ == '__main__':
     port = int(os.getenv('PORT', 5000))
     debug = os.getenv('FLASK_ENV') == 'development'
-    app.run(host='0.0.0.0', port=port, debug=debug)
+    # Disable reloader to prevent constant restarts and improve performance
+    app.run(host='0.0.0.0', port=port, debug=debug, use_reloader=False)

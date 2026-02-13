@@ -23,7 +23,14 @@ export const login = (username, password) =>
   api.post('/auth/login', { username, password });
 
 export const register = (userData) => 
-  api.post('/auth/register', userData);
+  api.post('/auth/register', {
+    username: userData.email, // Use email as username
+    email: userData.email,
+    password: userData.password,
+    full_name: userData.full_name,
+    phone: userData.phone,
+    user_type: userData.user_type
+  });
 
 export const getProfile = () => 
   api.get('/auth/profile');
@@ -89,4 +96,42 @@ export const getWeatherForecast = (farmId) =>
 export const getWeatherAlerts = (farmId) => 
   api.get(`/weather/alerts/${farmId}`);
 
+// Admin APIs
+export const getAdminStats = () =>
+  api.get('/admin/stats');
+
+export const getAllUsers = (params = {}) =>
+  api.get('/admin/users', { params });
+
+export const getUserDetails = (userId) =>
+  api.get(`/admin/users/${userId}`);
+
+export const updateUser = (userId, data) =>
+  api.put(`/admin/users/${userId}`, data);
+
+export const deleteUser = (userId) =>
+  api.delete(`/admin/users/${userId}`);
+
+export const toggleUserStatus = (userId) =>
+  api.post(`/admin/users/${userId}/toggle-status`);
+
+export const resetUserPassword = (userId, newPassword) =>
+  api.post(`/admin/users/${userId}/reset-password`, { new_password: newPassword });
+
 export default api;
+
+// Buyer/Marketplace APIs
+export const getMarketplace = (params = {}) =>
+  api.get('/buyer/marketplace', { params });
+
+export const placeOrder = (orderData) =>
+  api.post('/buyer/orders', orderData);
+
+export const getBuyerOrders = (status) =>
+  api.get('/buyer/orders', { params: { status } });
+
+export const getBuyerStats = () =>
+  api.get('/buyer/dashboard/stats');
+
+export const getFarmers = () =>
+  api.get('/buyer/farmers');

@@ -137,6 +137,7 @@ function Signup() {
               >
                 <option value="farmer">Farmer</option>
                 <option value="agronomist">Agronomist</option>
+                <option value="buyer">Buyer/Wholesaler</option>
                 <option value="admin">Admin</option>
               </select>
             </div>
