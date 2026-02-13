@@ -68,7 +68,17 @@ def init_database():
         )
         officer1.set_password('officer123')
         
-        db.session.add_all([farmer1, farmer2, officer1])
+        buyer1 = User(
+            username='buyer@agri.com',
+            email='buyer@agri.com',
+            full_name='Demo Buyer',
+            phone='+1234567893',
+            user_type='buyer',
+            location='Mumbai, India'
+        )
+        buyer1.set_password('buyer123')
+        
+        db.session.add_all([farmer1, farmer2, officer1, buyer1])
         db.session.commit()
         print(f"✅ Created {User.query.count()} users")
         
@@ -129,6 +139,9 @@ def init_database():
         print("\n3. Officer Account:")
         print("   Username: officer1")
         print("   Password: officer123")
+        print("\n4. Buyer Account:")
+        print("   Email: buyer@agri.com")
+        print("   Password: buyer123")
         print("\n🚀 Start the application:")
         print("   python app.py")
         print("\n🌐 API will be available at:")

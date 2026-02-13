@@ -8,6 +8,10 @@ import CropRecommendations from './components/CropRecommendations';
 import DiseaseDetection from './components/DiseaseDetection';
 import FarmManagement from './components/FarmManagement';
 import Weather from './components/Weather';
+import Admin from './components/Admin';
+import BuyerMarketplace from './components/BuyerMarketplace';
+import BuyerDashboard from './components/BuyerDashboard';
+import MyOrders from './components/MyOrders';
 import './App.css';
 
 function App() {
@@ -41,71 +45,118 @@ function App() {
     <Router>
       <div className="App">
         <Routes>
-          <Route 
-            path="/login" 
+          <Route
+            path="/login"
             element={
-              isAuthenticated ? 
-              <Navigate to="/dashboard" /> : 
-              <Login onLogin={handleLogin} />
-            } 
+              isAuthenticated ?
+                <Navigate to="/dashboard" /> :
+                <Login onLogin={handleLogin} />
+            }
           />
-          <Route 
-            path="/signup" 
+          <Route
+            path="/signup"
             element={
-              isAuthenticated ? 
-              <Navigate to="/dashboard" /> : 
-              <Signup />
-            } 
+              isAuthenticated ?
+                <Navigate to="/dashboard" /> :
+                <Signup />
+            }
           />
-          <Route 
-            path="/dashboard" 
+          <Route
+            path="/dashboard"
             element={
-              isAuthenticated ? 
-              <Dashboard user={user} onLogout={handleLogout} /> : 
-              <Navigate to="/login" />
-            } 
+              isAuthenticated ?
+                (user?.user_type === 'admin' ?
+                  <Navigate to="/admin" /> :
+                  <Dashboard user={user} onLogout={handleLogout} />
+                ) :
+                <Navigate to="/login" />
+            }
           />
-          <Route 
-            path="/yield-predictor" 
+          <Route
+            path="/yield-predictor"
             element={
-              isAuthenticated ? 
-              <YieldPredictor user={user} onLogout={handleLogout} /> : 
-              <Navigate to="/login" />
-            } 
+              isAuthenticated ?
+                <YieldPredictor user={user} onLogout={handleLogout} /> :
+                <Navigate to="/login" />
+            }
           />
-          <Route 
-            path="/crop-recommendations" 
+          <Route
+            path="/crop-recommendations"
             element={
-              isAuthenticated ? 
-              <CropRecommendations user={user} onLogout={handleLogout} /> : 
-              <Navigate to="/login" />
-            } 
+              isAuthenticated ?
+                <CropRecommendations user={user} onLogout={handleLogout} /> :
+                <Navigate to="/login" />
+            }
           />
-          <Route 
-            path="/disease-detection" 
+          <Route
+            path="/disease-detection"
             element={
-              isAuthenticated ? 
-              <DiseaseDetection user={user} onLogout={handleLogout} /> : 
-              <Navigate to="/login" />
-            } 
+              isAuthenticated ?
+                <DiseaseDetection user={user} onLogout={handleLogout} /> :
+                <Navigate to="/login" />
+            }
           />
-          <Route 
-            path="/farms" 
+          <Route
+            path="/farms"
             element={
-              isAuthenticated ? 
-              <FarmManagement user={user} onLogout={handleLogout} /> : 
-              <Navigate to="/login" />
-            } 
+              isAuthenticated ?
+                <FarmManagement user={user} onLogout={handleLogout} /> :
+                <Navigate to="/login" />
+            }
           />
-          <Route 
-            path="/weather" 
+          <Route
+            path="/weather"
             element={
-              isAuthenticated ? 
-              <Weather user={user} onLogout={handleLogout} /> : 
-              <Navigate to="/login" />
-            } 
+              isAuthenticated ?
+                <Weather user={user} onLogout={handleLogout} /> :
+                <Navigate to="/login" />
+            }
           />
-          <Route path="/" element={<Navigate to="/dashboard" />} />
+          <Route
+            path="/admin"
+            element={
+              isAuthenticated && user?.user_type === 'admin' ?
+                <Admin user={user} onLogout={handleLogout} /> :
+                <Navigate to="/dashboard" />
+            }
+          />
+          <Route
+            path="/marketplace"
+            element={
+              isAuthenticated && user?.user_type === 'buyer' ?
+                <BuyerMarketplace user={user} onLogout={handleLogout} /> :
+                <Navigate to="/dashboard" />
+            }
+          />
+          <Route
+            path="/buyer-dashboard"
+            element={
+              isAuthenticated && user?.user_type === 'buyer' ?
+                <BuyerDashboard user={user} onLogout={handleLogout} /> :
+                <Navigate to="/dashboard" />
+            }
+          />
+          <Route
+            path="/my-orders"
+            element={
+              isAuthenticated && user?.user_type === 'buyer' ?
+                <MyOrders user={user} onLogout={handleLogout} /> :
+                <Navigate to="/dashboard" />
+            }
+          />
+          <Route
+            path="/"
+            element={
+              isAuthenticated ?
+                (user?.user_type === 'admin' ?
+                  <Navigate to="/admin" /> :
+                  user?.user_type === 'buyer' ?
+                    <Navigate to="/marketplace" /> :
+                    <Navigate to="/dashboard" />
+                ) :
+                <Navigate to="/login" />
+            }
+          />
         </Routes>
       </div>
     </Router>

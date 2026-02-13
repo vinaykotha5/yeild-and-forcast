@@ -79,12 +79,17 @@ function Login({ onLogin }) {
             />
           </div>
 
-          <button 
-            type="submit" 
+          <button
+            type="submit"
             className="btn btn-primary btn-block"
             disabled={loading}
           >
-            {loading ? 'Logging in...' : (
+            {loading ? (
+              <>
+                <div className="spinner" style={{ width: '16px', height: '16px', marginRight: '8px' }}></div>
+                Logging in...
+              </>
+            ) : (
               <>
                 <MdLogin /> Login
               </>
@@ -94,7 +99,7 @@ function Login({ onLogin }) {
 
         <div className="demo-section">
           <p className="demo-text">Try the demo account</p>
-          <button 
+          <button
             type="button"
             className="btn btn-secondary btn-block"
             onClick={handleDemoLogin}
@@ -108,7 +113,7 @@ function Login({ onLogin }) {
 
         <div className="signup-section">
           <p className="signup-text">Don't have an account?</p>
-          <button 
+          <button
             type="button"
             className="btn-link"
             onClick={() => navigate('/signup')}
