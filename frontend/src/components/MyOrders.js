@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import Navigation from './Navigation';
 import {
   MdShoppingCart,
   MdCheckCircle,
@@ -10,7 +9,8 @@ import {
   MdVisibility
 } from 'react-icons/md';
 import './MyOrders.css';
-import api from '../services/api';
+import api, { cancelOrder } from '../services/api';
+import { useToast } from './ToastContext';
 
 function MyOrders({ user, onLogout }) {
   const navigate = useNavigate();
@@ -19,6 +19,7 @@ function MyOrders({ user, onLogout }) {
   const [loading, setLoading] = useState(true);
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [showModal, setShowModal] = useState(false);
+  const toast = useToast();
 
   useEffect(() => {
     fetchOrders();
@@ -63,6 +64,19 @@ function MyOrders({ user, onLogout }) {
     setShowModal(true);
   };
 
+  const handleCancelOrder = async (orderId) => {
+    const confirmed = await toast.confirm('Are you sure you want to cancel this order?');
+    if (!confirmed) return;
+    try {
+      await cancelOrder(orderId);
+      toast.success('Order cancelled successfully.');
+      fetchOrders();
+    } catch (error) {
+      console.error('Error cancelling order:', error);
+      toast.error('Failed to cancel order. Please try again.');
+    }
+  };
+
   const getOrderSteps = (status) => {
     const steps = ['pending', 'confirmed', 'shipped', 'delivered'];
     const currentIndex = steps.indexOf(status);
@@ -75,7 +89,6 @@ function MyOrders({ user, onLogout }) {
 
   return (
     <div className="my-orders-page">
-      <Navigation user={user} onLogout={onLogout} />
 
       <div className="container">
         <div className="page-header">
@@ -165,6 +178,15 @@ function MyOrders({ user, onLogout }) {
                     {order.status === 'delivered' && (
                       <button className="btn btn-primary btn-sm">
                         <MdRefresh /> Reorder
+                      </button>
+                    )}
+                    {order.status === 'pending' && (
+                      <button
+                        className="btn btn-sm"
+                        style={{ background: '#fee2e2', color: '#dc2626', border: '1px solid #fca5a5' }}
+                        onClick={() => handleCancelOrder(order.id)}
+                      >
+                        <MdCancel /> Cancel
                       </button>
                     )}
                   </div>

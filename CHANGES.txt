@@ -1,0 +1,175 @@
+====================================================================
+                  AgriAI — CHANGES LOG
+====================================================================
+Date: 2026-03-23
+
+
+--------------------------------------------------------------------
+1. BACKEND FIXES
+--------------------------------------------------------------------
+
+[app.py]
+  - JWT token expiry set to 24 hours (was unlimited)
+  - Added `from datetime import timedelta` import
+  - Demo user location changed from "Texas, USA" → "Hyderabad"
+  - Existing demo users with wrong location auto-updated on startup
+
+[api/auth.py]
+  - NEW endpoint: PUT /auth/profile/password — change password
+    (validates current password, min 6 char for new password)
+
+[api/buyer.py]
+  - NEW endpoint: PUT /buyer/orders/<id>/cancel — cancel pending orders
+    (restores produce quantity back to listing on cancellation)
+
+[requirements.txt]
+  - Removed unused dependencies: celery, redis, psycopg2-binary,
+    albumentations, gunicorn, marshmallow, pyowm, pytest-asyncio
+
+
+--------------------------------------------------------------------
+2. NEW FRONTEND COMPONENTS
+--------------------------------------------------------------------
+
+[ProfileSettings.js + ProfileSettings.css]  (NEW)
+  - Full profile settings page at /profile
+  - Edit full name, phone, location
+  - Change password (current + new + confirm)
+  - Account info display (username, role, status)
+  - Glassmorphism dark-theme styling
+
+[ToastContext.js + Toast.css]  (NEW)
+  - Toast notification system replacing all alert()/confirm() calls
+  - Types: success, error, info, warning, confirm
+  - Auto-dismiss after 4 seconds
+  - Confirm type returns a Promise for async confirmation dialogs
+  - Slide-in animation with glassmorphism styling
+
+[ErrorBoundary.js]  (NEW)
+  - React Error Boundary catches component crashes
+  - Shows styled error page with "Refresh Page" button
+  - Prevents white screen of death
+
+[NotFound.js + NotFound.css]  (NEW)
+  - 404 page for unmatched routes
+  - Large gradient "404" text, "Go Home" + "Go Back" buttons
+  - Fade-in animation
+
+
+--------------------------------------------------------------------
+3. FRONTEND COMPONENT UPDATES
+--------------------------------------------------------------------
+
+[App.js]
+  - Wrapped app with <ErrorBoundary> and <ToastProvider>
+  - Added catch-all route: <Route path="*" element={<NotFound />} />
+  - Added /profile route for ProfileSettings
+  - Import for ProfileSettings, NotFound, ErrorBoundary, ToastProvider
+
+[Navigation.js]
+  - Added "Buyer Dashboard" link for buyer users
+  - Brand click routes to correct home per role
+    (admin → /admin, buyer → /marketplace, others → /dashboard)
+  - Added "Profile" link for all user types
+  - NEW: Mobile hamburger menu with slide-out sidebar
+  - Sidebar shows user avatar, nav items, logout button
+
+[Navigation.css]
+  - Added .nav-hamburger button (hidden on desktop, shown on mobile)
+  - Added .nav-mobile-sidebar with slide animation
+  - Added .nav-overlay for backdrop
+  - Added .mobile-nav-item, .mobile-user-section, .mobile-logout
+  - Breakpoints: desktop nav at >768px, hamburger at ≤768px
+
+[MyOrders.js]
+  - Added "Cancel Order" button for pending orders
+  - Replaced alert()/confirm() with toast notifications
+
+[BuyerMarketplace.js]
+  - Replaced alert()/confirm() with toast notifications
+
+[Admin.js]
+  - Replaced alert()/confirm() with toast notifications
+  - Toast on user status toggle and delete operations
+
+[ProduceManagement.js]
+  - Replaced window.confirm() with toast.confirm() for deletion
+  - Toast on success/error for produce CRUD operations
+
+[FarmManagement.js]
+  - Replaced window.confirm() with toast.confirm() for deletion
+  - Toast on success/error for farm delete operations
+
+[ProfileSettings.js]
+  - Integrated toast notifications for profile save and password change
+
+
+--------------------------------------------------------------------
+4. STYLING UPDATES
+--------------------------------------------------------------------
+
+[BuyerDashboard.css]  (REWRITTEN)
+  - Was 835 bytes / nearly empty placeholder
+  - Now full glassmorphism styling: stat cards, action cards,
+    orders table, empty states, loading spinners
+
+[App.css]
+  - Added page-level transition animation (pageEnter)
+  - Applied to all page containers for smooth route transitions
+
+[ProfileSettings.css]  (NEW)
+  - Full premium CSS for profile page
+  - Avatar section, field rows with icons, role badges
+  - Form inputs with glassmorphism styling
+
+
+--------------------------------------------------------------------
+5. DEPLOYMENT FILES
+--------------------------------------------------------------------
+
+[Dockerfile]  (NEW)
+  - Python 3.10-slim base
+  - Installs requirements, creates upload/model directories
+  - Runs app.py on port 5000
+
+[frontend/Dockerfile]  (NEW)
+  - Node 18-alpine base
+  - npm install + npm start on port 3000
+
+[docker-compose.yml]  (NEW)
+  - Two services: backend (port 5000) + frontend (port 3000)
+  - Volume mounts for uploads/ and instance/ persistence
+  - Uses .env file for environment variables
+
+
+--------------------------------------------------------------------
+6. SUMMARY OF FILES MODIFIED
+--------------------------------------------------------------------
+
+  MODIFIED:  app.py
+  MODIFIED:  api/auth.py
+  MODIFIED:  api/buyer.py
+  MODIFIED:  requirements.txt
+  MODIFIED:  frontend/src/App.js
+  MODIFIED:  frontend/src/App.css
+  MODIFIED:  frontend/src/components/Navigation.js
+  MODIFIED:  frontend/src/components/Navigation.css
+  MODIFIED:  frontend/src/components/MyOrders.js
+  MODIFIED:  frontend/src/components/BuyerMarketplace.js
+  MODIFIED:  frontend/src/components/Admin.js
+  MODIFIED:  frontend/src/components/ProduceManagement.js
+  MODIFIED:  frontend/src/components/FarmManagement.js
+  MODIFIED:  frontend/src/services/api.js
+  REWRITTEN: frontend/src/components/BuyerDashboard.css
+  NEW:       frontend/src/components/ProfileSettings.js
+  NEW:       frontend/src/components/ProfileSettings.css
+  NEW:       frontend/src/components/ToastContext.js
+  NEW:       frontend/src/components/Toast.css
+  NEW:       frontend/src/components/ErrorBoundary.js
+  NEW:       frontend/src/components/NotFound.js
+  NEW:       frontend/src/components/NotFound.css
+  NEW:       Dockerfile
+  NEW:       frontend/Dockerfile
+  NEW:       docker-compose.yml
+
+====================================================================

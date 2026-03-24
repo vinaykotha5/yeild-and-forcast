@@ -8,6 +8,7 @@ from flask_cors import CORS
 from flask_jwt_extended import JWTManager
 from flask_migrate import Migrate
 import os
+from datetime import timedelta
 from dotenv import load_dotenv
 import logging
 from logging.handlers import RotatingFileHandler
@@ -43,6 +44,7 @@ app.config['JWT_SECRET_KEY'] = os.getenv('JWT_SECRET_KEY', 'jwt-secret-key')
 app.config['JWT_TOKEN_LOCATION'] = ['headers']
 app.config['JWT_HEADER_NAME'] = 'Authorization'
 app.config['JWT_HEADER_TYPE'] = 'Bearer'
+app.config['JWT_ACCESS_TOKEN_EXPIRES'] = timedelta(hours=24)
 app.config['UPLOAD_FOLDER'] = os.getenv('UPLOAD_FOLDER', 'uploads')
 app.config['MAX_CONTENT_LENGTH'] = int(os.getenv('MAX_CONTENT_LENGTH', 16 * 1024 * 1024))
 
@@ -80,6 +82,7 @@ from api.dashboard import dashboard_bp
 from api.weather import weather_bp
 from api.admin import admin_bp
 from api.buyer import buyer_bp
+from api.farmer import farmer_bp
 
 app.register_blueprint(auth_bp, url_prefix='/api/auth')
 app.register_blueprint(disease_bp, url_prefix='/api/disease')
@@ -89,6 +92,7 @@ app.register_blueprint(dashboard_bp, url_prefix='/api/dashboard')
 app.register_blueprint(weather_bp, url_prefix='/api/weather')
 app.register_blueprint(admin_bp, url_prefix='/api/admin')
 app.register_blueprint(buyer_bp, url_prefix='/api/buyer')
+app.register_blueprint(farmer_bp, url_prefix='/api/farmer')
 
 @app.route('/')
 def index():
@@ -142,19 +146,25 @@ with app.app_context():
     os.makedirs('models/saved', exist_ok=True)
     
     # Create demo account if it doesn't exist
-    if not User.query.filter_by(username='demo').first():
+    demo_user = User.query.filter_by(username='demo').first()
+    if not demo_user:
         demo_user = User(
             username='demo',
             email='demo@example.com',
             full_name='Demo User',
             phone='+1234567891',
             user_type='farmer',
-            location='Texas, USA'
+            location='Hyderabad'
         )
         demo_user.set_password('demo123')
         db.session.add(demo_user)
         db.session.commit()
         app.logger.info('✅ Demo account created: username=demo, password=demo123')
+    elif demo_user.location in ('Texas, USA', None, ''):
+        # Fix existing demo user with wrong location
+        demo_user.location = 'Hyderabad'
+        db.session.commit()
+        app.logger.info('✅ Demo user location updated to Hyderabad')
 
 if __name__ == '__main__':
     port = int(os.getenv('PORT', 5000))

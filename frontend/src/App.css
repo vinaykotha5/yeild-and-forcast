@@ -35,13 +35,14 @@ body {
 
 /* Touch-friendly improvements */
 @media (hover: none) and (pointer: coarse) {
+
   .btn,
   .action-card,
   .nav-item {
     min-height: 44px;
     min-width: 44px;
   }
-  
+
   .form-input,
   .form-select {
     min-height: 44px;
@@ -216,6 +217,7 @@ body {
     opacity: 0;
     transform: translateY(-10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -264,7 +266,7 @@ body {
   .container {
     padding: 16px;
   }
-  
+
   .grid-4 {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -274,11 +276,11 @@ body {
   .grid-4 {
     grid-template-columns: repeat(2, 1fr);
   }
-  
+
   .grid-3 {
     grid-template-columns: repeat(2, 1fr);
   }
-  
+
   .card-header {
     flex-direction: column;
     align-items: flex-start;
@@ -290,26 +292,26 @@ body {
   .container {
     padding: 12px;
   }
-  
+
   .grid-2,
   .grid-3,
   .grid-4 {
     grid-template-columns: 1fr;
   }
-  
+
   .card {
     padding: 16px;
   }
-  
+
   .card-title {
     font-size: 18px;
   }
-  
+
   .btn {
     width: 100%;
     justify-content: center;
   }
-  
+
   .form-input,
   .form-select {
     font-size: 16px;
@@ -320,26 +322,26 @@ body {
   .container {
     padding: 8px;
   }
-  
+
   .card {
     padding: 12px;
     border-radius: 8px;
   }
-  
+
   .card-title {
     font-size: 16px;
   }
-  
+
   .btn {
     padding: 12px 16px;
     font-size: 16px;
     width: 100%;
   }
-  
+
   .form-group {
     margin-bottom: 16px;
   }
-  
+
   .alert {
     padding: 10px 12px;
     font-size: 14px;
@@ -363,8 +365,13 @@ body {
 }
 
 @keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes fadeIn {
@@ -372,6 +379,7 @@ body {
     opacity: 0;
     transform: translateY(20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -380,4 +388,33 @@ body {
 
 .card {
   animation: fadeIn 0.5s ease-out;
+}
+
+/* Page-level transition animation — applied to all page containers */
+.dashboard-page,
+.buyer-marketplace,
+.buyer-dashboard,
+.farm-management,
+.produce-management,
+.profile-settings-page,
+.admin-page,
+.weather-page,
+.yield-predictor-page,
+.disease-detection-page,
+.crop-recommendations-page,
+.farmer-orders-page,
+.my-orders-page {
+  animation: pageEnter 0.4s ease-out;
+}
+
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { getDashboardOverview, predictYield } from '../services/api';
-import Navigation from './Navigation';
 import './YieldPredictor.css';
 
 function YieldPredictor({ user, onLogout }) {
@@ -66,7 +65,6 @@ function YieldPredictor({ user, onLogout }) {
 
   return (
     <div className="yield-predictor">
-      <Navigation user={user} onLogout={onLogout} />
       
       <div className="container">
         <div className="page-header">

@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { getDashboardOverview, getCurrentWeather, getWeatherForecast, getWeatherAlerts } from '../services/api';
-import Navigation from './Navigation';
 import { 
   MdWbSunny,
   MdCloud,
@@ -82,7 +81,6 @@ function Weather({ user, onLogout }) {
 
   return (
     <div className="weather-page">
-      <Navigation user={user} onLogout={onLogout} />
       
       <div className="container">
         <div className="page-header">

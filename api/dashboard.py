@@ -276,3 +276,21 @@ def update_farm(farm_id):
         'message': 'Farm updated successfully',
         'farm': farm.to_dict()
     }), 200
+
+@dashboard_bp.route('/farms/<int:farm_id>', methods=['DELETE'])
+@jwt_required()
+def delete_farm(farm_id):
+    """Delete a farm"""
+    user_id = int(get_jwt_identity())
+    
+    farm = Farm.query.filter_by(id=farm_id, user_id=user_id).first()
+    if not farm:
+        return jsonify({'error': 'Farm not found'}), 404
+    
+    farm_name = farm.name
+    db.session.delete(farm)
+    db.session.commit()
+    
+    return jsonify({
+        'message': f'Farm "{farm_name}" deleted successfully'
+    }), 200

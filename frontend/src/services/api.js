@@ -19,10 +19,10 @@ api.interceptors.request.use((config) => {
 });
 
 // Auth APIs
-export const login = (username, password) => 
+export const login = (username, password) =>
   api.post('/auth/login', { username, password });
 
-export const register = (userData) => 
+export const register = (userData) =>
   api.post('/auth/register', {
     username: userData.email, // Use email as username
     email: userData.email,
@@ -32,68 +32,71 @@ export const register = (userData) =>
     user_type: userData.user_type
   });
 
-export const getProfile = () => 
+export const getProfile = () =>
   api.get('/auth/profile');
 
 // Dashboard APIs
-export const getDashboardOverview = () => 
+export const getDashboardOverview = () =>
   api.get('/dashboard/overview');
 
-export const getDiseaseTrends = (days = 90) => 
+export const getDiseaseTrends = (days = 90) =>
   api.get(`/dashboard/analytics/disease-trends?days=${days}`);
 
-export const getYieldTrends = (days = 180) => 
+export const getYieldTrends = (days = 180) =>
   api.get(`/dashboard/analytics/yield-trends?days=${days}`);
 
-export const getAlerts = () => 
+export const getAlerts = () =>
   api.get('/dashboard/alerts');
 
 // Farm APIs
-export const getFarms = () => 
+export const getFarms = () =>
   api.get('/dashboard/overview');
 
-export const createFarm = (farmData) => 
+export const createFarm = (farmData) =>
   api.post('/dashboard/farms', farmData);
 
-export const updateFarm = (farmId, farmData) => 
+export const updateFarm = (farmId, farmData) =>
   api.put(`/dashboard/farms/${farmId}`, farmData);
 
+export const deleteFarm = (farmId) =>
+  api.delete(`/dashboard/farms/${farmId}`);
+
 // Yield Prediction APIs
-export const predictYield = (data) => 
+export const predictYield = (data) =>
   api.post('/yield/predict', data);
 
-export const getYieldHistory = (farmId) => 
+export const getYieldHistory = (farmId) =>
   api.get(`/yield/history/${farmId}`);
 
 // Crop Recommendation APIs
-export const getCropRecommendations = (data) => 
+export const getCropRecommendations = (data) =>
   api.post('/recommendations/crop', data);
 
-export const getFertilizerRecommendations = (data) => 
+export const getFertilizerRecommendations = (data) =>
   api.post('/recommendations/fertilizer', data);
 
-export const getIrrigationRecommendations = (data) => 
+export const getIrrigationRecommendations = (data) =>
   api.post('/recommendations/irrigation', data);
 
 // Disease Detection APIs
-export const detectDisease = (formData) => 
+export const detectDisease = (formData) =>
   api.post('/disease/detect', formData, {
     headers: {
       'Content-Type': 'multipart/form-data',
     },
   });
 
-export const getDiseaseHistory = (farmId) => 
+export const getDiseaseHistory = (farmId) =>
   api.get(`/disease/history/${farmId}`);
 
 // Weather APIs
-export const getCurrentWeather = (farmId) => 
+export const getCurrentWeather = (farmId) =>
   api.get(`/weather/current/${farmId}`);
 
-export const getWeatherForecast = (farmId) => 
+export const getWeatherForecast = (farmId) =>
   api.get(`/weather/forecast/${farmId}`);
 
-export const getWeatherAlerts = (farmId) => 
+export const getWeatherAlerts = (farmId) =>
   api.get(`/weather/alerts/${farmId}`);
 
 // Admin APIs
@@ -133,5 +136,31 @@ export const getBuyerOrders = (status) =>
 export const getBuyerStats = () =>
   api.get('/buyer/dashboard/stats');
 
+export const cancelOrder = (orderId) =>
+  api.put(`/buyer/orders/${orderId}/cancel`);
+
 export const getFarmers = () =>
   api.get('/buyer/farmers');
+
+// Farmer Produce APIs
+export const getMyProduce = () =>
+  api.get('/farmer/produce');
+
+export const createProduce = (data) =>
+  api.post('/farmer/produce', data);
+
+export const updateProduce = (produceId, data) =>
+  api.put(`/farmer/produce/${produceId}`, data);
+
+export const deleteProduceItem = (produceId) =>
+  api.delete(`/farmer/produce/${produceId}`);
+
+// Farmer Order APIs
+export const getFarmerOrders = (status) =>
+  api.get('/farmer/orders', { params: { status } });
+
+export const updateOrderStatus = (orderId, status) =>
+  api.put(`/farmer/orders/${orderId}/status`, { status });
+
+export const getFarmerStats = () =>
+  api.get('/farmer/dashboard/stats');

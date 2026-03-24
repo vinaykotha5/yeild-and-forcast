@@ -192,8 +192,13 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes slideUp {
@@ -201,6 +206,7 @@
     opacity: 0;
     transform: translateY(20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -306,15 +312,15 @@
   .user-details-grid {
     grid-template-columns: 1fr;
   }
-  
+
   .search-bar {
     flex-direction: column;
   }
-  
+
   .table-container {
     overflow-x: scroll;
   }
-  
+
   .users-table {
     min-width: 800px;
   }
@@ -340,64 +346,9 @@
   font-weight: 500;
 }
 
-/* Bar Chart */
+/* Chart Container */
 .chart-container {
   padding: 20px 0;
-}
-
-.bar-chart {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-around;
-  height: 200px;
-  gap: 12px;
-}
-
-.bar-group {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-
-.bar-wrapper {
-  width: 100%;
-  height: 180px;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-
-.bar {
-  width: 100%;
-  max-width: 60px;
-  background: linear-gradient(180deg, #10b981 0%, #059669 100%);
-  border-radius: 8px 8px 0 0;
-  position: relative;
-  transition: all 0.3s;
-  min-height: 20px;
-}
-
-.bar:hover {
-  transform: scaleY(1.05);
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
-}
-
-.bar-value {
-  position: absolute;
-  top: -20px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 12px;
-  font-weight: 600;
-  color: #111827;
-}
-
-.bar-label {
-  font-size: 12px;
-  color: #6b7280;
-  font-weight: 500;
 }
 
 /* Distribution Chart */
@@ -693,7 +644,7 @@
   .bar-chart {
     height: 150px;
   }
-  
+
   .bar-wrapper {
     height: 130px;
   }
@@ -703,15 +654,15 @@
   .grid-2 {
     grid-template-columns: 1fr;
   }
-  
+
   .bar-chart {
     gap: 8px;
   }
-  
+
   .bar {
     max-width: 40px;
   }
-  
+
   .activity-feed {
     max-height: 300px;
   }

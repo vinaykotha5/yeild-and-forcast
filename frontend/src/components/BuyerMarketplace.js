@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
-import Navigation from './Navigation';
-import { 
-  MdSearch, 
+import {
+  MdSearch,
   MdShoppingCart,
   MdCheckCircle,
   MdClose,
@@ -11,6 +10,7 @@ import {
 import { GiWheat } from 'react-icons/gi';
 import './BuyerMarketplace.css';
 import api from '../services/api';
+import { useToast } from './ToastContext';
 
 function BuyerMarketplace({ user, onLogout }) {
   const [produce, setProduce] = useState([]);
@@ -26,6 +26,7 @@ function BuyerMarketplace({ user, onLogout }) {
     delivery_date: '',
     special_requirements: ''
   });
+  const toast = useToast();
 
   const categories = ['All', 'Cereals', 'Pulses', 'Vegetables', 'Fruits', 'Cash Crops'];
 
@@ -56,7 +57,7 @@ function BuyerMarketplace({ user, onLogout }) {
     }
 
     if (search) {
-      filtered = filtered.filter(p => 
+      filtered = filtered.filter(p =>
         p.crop_name.toLowerCase().includes(search.toLowerCase()) ||
         p.farmer_name.toLowerCase().includes(search.toLowerCase()) ||
         p.farm_location.toLowerCase().includes(search.toLowerCase())
@@ -83,18 +84,17 @@ function BuyerMarketplace({ user, onLogout }) {
         produce_id: selectedProduce.id,
         ...orderForm
       });
-      alert('Order placed successfully!');
+      toast.success('Order placed successfully!');
       setShowOrderModal(false);
       fetchProduce();
     } catch (error) {
-      alert(error.response?.data?.error || 'Failed to place order');
+      toast.error(error.response?.data?.error || 'Failed to place order');
     }
   };
 
   if (loading) {
     return (
       <div className="buyer-marketplace">
-        <Navigation user={user} onLogout={onLogout} />
         <div className="container">
           <div className="loading">
             <div className="spinner"></div>
@@ -106,8 +106,7 @@ function BuyerMarketplace({ user, onLogout }) {
 
   return (
     <div className="buyer-marketplace">
-      <Navigation user={user} onLogout={onLogout} />
-      
+
       <div className="container">
         <div className="page-header">
           <h1>Marketplace</h1>
@@ -181,7 +180,7 @@ function BuyerMarketplace({ user, onLogout }) {
                 <span className="price-value">₹{item.price_per_kg}/kg</span>
               </div>
 
-              <button 
+              <button
                 className="btn btn-primary btn-block"
                 onClick={() => handleOrderClick(item)}
               >
@@ -232,7 +231,7 @@ function BuyerMarketplace({ user, onLogout }) {
                     className="form-input"
                     placeholder="Enter quantity"
                     value={orderForm.quantity_kg}
-                    onChange={(e) => setOrderForm({...orderForm, quantity_kg: e.target.value})}
+                    onChange={(e) => setOrderForm({ ...orderForm, quantity_kg: e.target.value })}
                     max={selectedProduce.quantity_kg}
                   />
                 </div>
@@ -246,7 +245,7 @@ function BuyerMarketplace({ user, onLogout }) {
                     className="form-input"
                     placeholder="Enter delivery address"
                     value={orderForm.delivery_location}
-                    onChange={(e) => setOrderForm({...orderForm, delivery_location: e.target.value})}
+                    onChange={(e) => setOrderForm({ ...orderForm, delivery_location: e.target.value })}
                   />
                 </div>
 
@@ -258,7 +257,7 @@ function BuyerMarketplace({ user, onLogout }) {
                     type="date"
                     className="form-input"
                     value={orderForm.delivery_date}
-                    onChange={(e) => setOrderForm({...orderForm, delivery_date: e.target.value})}
+                    onChange={(e) => setOrderForm({ ...orderForm, delivery_date: e.target.value })}
                     min={new Date().toISOString().split('T')[0]}
                   />
                 </div>
@@ -270,7 +269,7 @@ function BuyerMarketplace({ user, onLogout }) {
                     rows="3"
                     placeholder="Any special requirements or notes..."
                     value={orderForm.special_requirements}
-                    onChange={(e) => setOrderForm({...orderForm, special_requirements: e.target.value})}
+                    onChange={(e) => setOrderForm({ ...orderForm, special_requirements: e.target.value })}
                   />
                 </div>
 
@@ -281,7 +280,7 @@ function BuyerMarketplace({ user, onLogout }) {
                   </div>
                 )}
 
-                <button 
+                <button
                   className="btn btn-primary btn-block"
                   onClick={handlePlaceOrder}
                   disabled={!orderForm.quantity_kg || !orderForm.delivery_location}

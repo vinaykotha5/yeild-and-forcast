@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { login } from '../services/api';
 import { GiWheat } from 'react-icons/gi';
-import { MdEmail, MdLock, MdLogin, MdWbSunny, MdShowChart, MdBugReport } from 'react-icons/md';
+import { MdEmail, MdLock, MdLogin, MdWbSunny, MdShowChart, MdBugReport, MdVisibility, MdVisibilityOff } from 'react-icons/md';
 import './Login.css';
 
 function Login({ onLogin }) {
@@ -11,6 +11,7 @@ function Login({ onLogin }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -69,14 +70,24 @@ function Login({ onLogin }) {
             <label className="form-label">
               <MdLock /> Password
             </label>
-            <input
-              type="password"
-              className="form-input"
-              placeholder="Enter your password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+            <div className="password-input-wrapper">
+              <input
+                type={showPassword ? "text" : "password"}
+                className="form-input"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+              <button
+                type="button"
+                className="password-toggle-btn"
+                onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? <MdVisibilityOff /> : <MdVisibility />}
+              </button>
+            </div>
           </div>
 
           <button

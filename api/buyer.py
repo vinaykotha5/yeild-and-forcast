@@ -12,14 +12,19 @@ buyer_bp = Blueprint('buyer', __name__)
 @buyer_bp.route('/marketplace', methods=['GET'])
 @jwt_required()
 def get_marketplace():
-    """Get all available produce listings"""
+    """Get all available produce listings from farmers only"""
     category = request.args.get('category')
     search = request.args.get('search', '')
     
-    query = Produce.query.filter_by(available=True)
+    # Join with User table to filter only farmer listings
+    query = Produce.query.join(User, Produce.farmer_id == User.id).filter(
+        Produce.available == True,
+        User.user_type == 'farmer',
+        User.is_active == True
+    )
     
     if category:
-        query = query.filter_by(category=category)
+        query = query.filter(Produce.category == category)
     
     if search:
         query = query.filter(Produce.crop_name.ilike(f'%{search}%'))
@@ -160,3 +165,30 @@ def get_farmers():
             farmer_list.append(farmer_data)
     
     return jsonify({'farmers': farmer_list}), 200
+
+@buyer_bp.route('/orders/<int:order_id>/cancel', methods=['PUT'])
+@jwt_required()
+def cancel_order(order_id):
+    """Cancel a pending order"""
+    user_id = int(get_jwt_identity())
+    
+    order = Order.query.filter_by(id=order_id, buyer_id=user_id).first()
+    if not order:
+        return jsonify({'error': 'Order not found'}), 404
+    
+    if order.status != 'pending':
+        return jsonify({'error': f'Cannot cancel order with status: {order.status}. Only pending orders can be cancelled.'}), 400
+    
+    # Restore produce quantity
+    produce = Produce.query.get(order.produce_id)
+    if produce:
+        produce.quantity_kg += order.quantity_kg
+        produce.available = True
+    
+    order.status = 'cancelled'
+    db.session.commit()
+    
+    return jsonify({
+        'message': 'Order cancelled successfully',
+        'order': order.to_dict()
+    }), 200

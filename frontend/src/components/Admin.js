@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import Navigation from './Navigation';
 import {
   MdPeople,
   MdPerson,
@@ -18,8 +17,12 @@ import {
   MdSpeed,
   MdNotifications
 } from 'react-icons/md';
+import {
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
+} from 'recharts';
 import './Admin.css';
 import api from '../services/api';
+import { useToast } from './ToastContext';
 
 function Admin({ user, onLogout }) {
   const [stats, setStats] = useState(null);
@@ -30,6 +33,7 @@ function Admin({ user, onLogout }) {
   const [showModal, setShowModal] = useState(false);
   const [activities, setActivities] = useState([]);
   const [registrationData, setRegistrationData] = useState([]);
+  const toast = useToast();
 
   useEffect(() => {
     fetchAdminData();
@@ -85,24 +89,25 @@ function Admin({ user, onLogout }) {
   const handleToggleStatus = async (userId) => {
     try {
       await api.post(`/admin/users/${userId}/toggle-status`);
+      toast.success('User status updated.');
       fetchAdminData();
     } catch (error) {
       console.error('Error toggling user status:', error);
-      alert(error.response?.data?.error || 'Failed to update user status');
+      toast.error(error.response?.data?.error || 'Failed to update user status');
     }
   };
 
   const handleDeleteUser = async (userId) => {
-    if (!window.confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
-      return;
-    }
+    const confirmed = await toast.confirm('Are you sure you want to delete this user? This action cannot be undone.');
+    if (!confirmed) return;
 
     try {
       await api.delete(`/admin/users/${userId}`);
+      toast.success('User deleted successfully.');
       fetchAdminData();
     } catch (error) {
       console.error('Error deleting user:', error);
-      alert(error.response?.data?.error || 'Failed to delete user');
+      toast.error(error.response?.data?.error || 'Failed to delete user');
     }
   };
 
@@ -123,7 +128,6 @@ function Admin({ user, onLogout }) {
   if (loading) {
     return (
       <div className="admin-page">
-        <Navigation user={user} onLogout={onLogout} />
         <div className="container">
           <div className="loading">
             <div className="spinner"></div>
@@ -135,7 +139,6 @@ function Admin({ user, onLogout }) {
 
   return (
     <div className="admin-page">
-      <Navigation user={user} onLogout={onLogout} />
 
       <div className="container">
         <div className="page-header">
@@ -208,22 +211,24 @@ function Admin({ user, onLogout }) {
               <h2 className="card-title">User Registration Trend</h2>
               <span className="chart-period">Last 6 Months</span>
             </div>
-            <div className="chart-container">
-              <div className="bar-chart">
-                {registrationData.map((data, index) => (
-                  <div key={index} className="bar-group">
-                    <div className="bar-wrapper">
-                      <div
-                        className="bar"
-                        style={{ height: `${(data.users / getMaxRegistrations()) * 100}%` }}
-                      >
-                        <span className="bar-value">{data.users}</span>
-                      </div>
-                    </div>
-                    <div className="bar-label">{data.month}</div>
-                  </div>
-                ))}
-              </div>
+            <div className="chart-container" style={{ height: '300px' }}>
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={registrationData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="colorUsers" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
+                      <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e5e7eb" />
+                  <XAxis dataKey="month" stroke="#6b7280" fontSize={12} tickLine={false} axisLine={false} />
+                  <YAxis stroke="#6b7280" fontSize={12} tickLine={false} axisLine={false} />
+                  <Tooltip
+                    contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 10px 15px -3px rgba(0,0,0,0.1)' }}
+                  />
+                  <Area type="monotone" dataKey="users" stroke="#10b981" strokeWidth={3} fillOpacity={1} fill="url(#colorUsers)" />
+                </AreaChart>
+              </ResponsiveContainer>
             </div>
           </div>
 

@@ -83,6 +83,40 @@
   color: #10b981;
 }
 
+.password-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.password-input-wrapper .form-input {
+  padding-right: 48px;
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 12px;
+  background: none;
+  border: none;
+  color: #6b7280;
+  cursor: pointer;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.2s;
+  font-size: 20px;
+}
+
+.password-toggle-btn:hover {
+  color: #10b981;
+}
+
+.password-toggle-btn:focus {
+  outline: none;
+  color: #10b981;
+}
+
 .btn svg {
   margin-right: 8px;
   font-size: 18px;
